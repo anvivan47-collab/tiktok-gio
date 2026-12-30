@@ -1,0 +1,64 @@
+{
+  "tiktok_username": "ten_kenh_cua_ban",
+  "title": "HẾT GIỜ OFF LIVE",
+  "subtitle": "Tặng quà để cộng / trừ giờ tự động",
+  "initial_seconds": 3600,
+  "max_seconds": 359999,
+  "ws_url": "",
+  "show_top_gifters": true,
+  "coin_rule": {
+    "enabled": true,
+    "seconds_per_coin": 60,
+    "default_direction": "add",
+    "subtract_gift_names": [
+      "ice cream cone",
+      "kem",
+      "tiktok",
+      "finger heart",
+      "gg",
+      "doughnut",
+      "corgi"
+    ]
+  },
+  "gift_rules": [
+    {
+      "label": "Hoa hồng",
+      "match_names": [
+        "rose",
+        "hoa hồng"
+      ],
+      "coins": 1,
+      "delta_seconds": 3600,
+      "icon": "🌹"
+    },
+    {
+      "label": "Kem ốc quế",
+      "match_names": [
+        "ice cream cone",
+        "kem"
+      ],
+      "coins": 1,
+      "delta_seconds": -3600,
+      "icon": "🍦"
+    },
+    {
+      "label": "Bánh donut",
+      "match_names": [
+        "doughnut"
+      ],
+      "coins": 30,
+      "delta_seconds": -36000,
+      "icon": "🍩"
+    },
+    {
+      "label": "Heart Me",
+      "match_names": [
+        "heart me",
+        "tim tôi"
+      ],
+      "coins": 1,
+      "delta_seconds": 3600,
+      "icon": "🫶"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: tiktok-cong-tru-gio
+    runtime: python
+    plan: free
+    buildCommand: pip install -r bridge/requirements.txt
+    startCommand: python bridge/server.py
+    envVars:
+      - key: TIKTOK_USERNAME
+        value: ten_kenh_cua_ban

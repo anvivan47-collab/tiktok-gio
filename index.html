@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Đồng hồ Cộng / Trừ Giờ TikTok LIVE</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0d10;
+      --border: #1e242c;
+      --text: #f3f6fa;
+      --muted: #8b95a5;
+      --add: #2ee59d;
+      --sub: #ff5c7a;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+    }
+
+    .screen {
+      width: 100%;
+      max-width: 480px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 18px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .dot.live { background: var(--add); }
+    .dot.wait { background: #f59e0b; }
+    .dot.err { background: var(--sub); }
+
+    .ctrl-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 16px 10px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+    }
+
+    .title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--add);
+      margin: 0 0 6px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 14px;
+    }
+
+    .clock {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(42px, 13vw, 62px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.05;
+      color: #ffffff;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid #26303d;
+      background: #000000;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+
+    .clock.flash-add {
+      color: var(--add);
+      border-color: var(--add);
+    }
+
+    .clock.flash-sub {
+      color: var(--sub);
+      border-color: var(--sub);
+    }
+
+    .toast {
+      margin-top: 10px;
+      min-height: 22px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rules-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rule-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 13px;
+    }
+
+    .rule-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .rule-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .delta {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .delta.add { color: var(--add); }
+    .delta.sub { color: var(--sub); }
+
+    .leaderboard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .lb-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .lb-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lb-user {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-score {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: #64748b;
+    }
+
+    .panel {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 20;
+      padding: 14px;
+    }
+
+    .panel.open { display: flex; }
+
+    .panel-card {
+      width: 100%;
+      max-width: 460px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-card label {
+      font-size: 12px;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .panel-card input {
+      width: 100%;
+      background: #000;
+      color: #fff;
+      border: 1px solid #2b3544;
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 13px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .btn-row button, .primary-btn {
+      background: #161d26;
+      color: #fff;
+      border: 1px solid #2c3848;
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      background: #103b2c;
+      border-color: #2ee59d;
+      color: #d8ffef;
+      padding: 10px;
+    }
+
+    .hide-ui .top-bar,
+    .hide-ui .footer-note {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="screen" id="screen">
+    <div class="top-bar">
+      <div class="status">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">Chế độ thủ công</span>
+      </div>
+      <button class="ctrl-btn" id="openPanelBtn" type="button">Cài đặt</button>
+    </div>
+
+    <div class="hero">
+      <h1 class="title" id="titleText">HẾT GIỜ OFF LIVE</h1>
+      <p class="subtitle" id="subtitleText">Tặng quà để cộng / trừ giờ tự động</p>
+      <div class="clock" id="clock">01:00:00</div>
+      <div class="toast" id="toast">Sẵn sàng kết nối TikTok LIVE</div>
+    </div>
+
+    <div class="rules-box" id="rulesBox"></div>
+
+    <div class="leaderboard" id="lbBox">
+      <div class="lb-title">Top tương tác phiên này</div>
+      <div class="lb-list" id="lbList">
+        <div class="lb-row"><span class="lb-user" style="color:#64748b">Chưa có quà nào</span></div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      Chạm đúp màn hình để ẩn/hiện thanh cài đặt • Đồng hồ chỉ hiển thị, không tự tắt LIVE
+    </div>
+  </div>
+
+  <div class="panel" id="panel">
+    <div class="panel-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:14px;">Điều khiển &amp; Kết nối</strong>
+        <button class="ctrl-btn" id="closePanelBtn" type="button">Đóng</button>
+      </div>
+
+      <div>
+        <label for="wsInput">Link WebSocket Bridge (Render/Koyeb hoặc Termux)</label>
+        <input id="wsInput" type="text" placeholder="wss://ten-app.onrender.com/ws hoặc ws://127.0.0.1:8765/ws" />
+      </div>
+
+      <button class="primary-btn" id="connectBtn" type="button">Lưu &amp; Kết nối</button>
+
+      <div class="btn-row">
+        <button type="button" data-delta="3600">+1 giờ</button>
+        <button type="button" data-delta="-3600">-1 giờ</button>
+        <button type="button" data-delta="60">+1 phút</button>
+        <button type="button" data-delta="-60">-1 phút</button>
+      </div>
+
+      <div class="btn-row" style="grid-template-columns:repeat(3,1fr);">
+        <button type="button" id="togglePauseBtn">Tạm dừng</button>
+        <button type="button" id="testGiftBtn">Test quà</button>
+        <button type="button" id="resetBtn">Đặt lại</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "tiktok_timer_state_v1";
+    let config = {
+      title: "HẾT GIỜ OFF LIVE",
+      subtitle: "Tặng quà để cộng / trừ giờ tự động",
+      initial_seconds: 3600,
+      max_seconds: 359999,
+      ws_url: "",
+      show_top_gifters: true,
+      coin_rule: {
+        enabled: true,
+        seconds_per_coin: 60,
+        default_direction: "add",
+        subtract_gift_names: ["ice cream cone", "kem"]
+      },
+      gift_rules: []
+    };
+
+    let remaining = 3600;
+    let paused = false;
+    let gifters = {};
+    let ws = null;
+    let reconnectTimer = null;
+    let toastTimer = null;
+    let flashTimer = null;
+    let lastTap = 0;
+
+    const elClock = document.getElementById("clock");
+    const elTitle = document.getElementById("titleText");
+    const elSubtitle = document.getElementById("subtitleText");
+    const elToast = document.getElementById("toast");
+    const elRules = document.getElementById("rulesBox");
+    const elLbBox = document.getElementById("lbBox");
+    const elLbList = document.getElementById("lbList");
+    const elDot = document.getElementById("statusDot");
+    const elStatus = document.getElementById("statusText");
+    const elPanel = document.getElementById("panel");
+    const elWsInput = document.getElementById("wsInput");
+    const elPauseBtn = document.getElementById("togglePauseBtn");
+    const elScreen = document.getElementById("screen");
+
+    function pad(n) {
+      return String(Math.floor(Math.max(0, n))).padStart(2, "0");
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      return `${pad(h)}:${pad(m)}:${pad(r)}`;
+    }
+
+    function formatDelta(sec) {
+      const sign = sec >= 0 ? "+" : "-";
+      const abs = Math.abs(sec);
+      if (abs >= 3600 && abs % 3600 === 0) return `${sign}${abs / 3600}H`;
+      if (abs >= 60 && abs % 60 === 0) return `${sign}${abs / 60}P`;
+      return `${sign}${abs}S`;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          remaining,
+          paused,
+          gifters,
+          ws_url: elWsInput.value.trim()
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (typeof parsed.remaining === "number") remaining = parsed.remaining;
+        if (typeof parsed.paused === "boolean") paused = parsed.paused;
+        if (parsed.gifters && typeof parsed.gifters === "object") gifters = parsed.gifters;
+        if (typeof parsed.ws_url === "string" && parsed.ws_url) {
+          config.ws_url = parsed.ws_url;
+        }
+      } catch (_) {}
+    }
+
+    function setStatus(mode, text) {
+      elDot.className = "dot " + (mode || "");
+      elStatus.textContent = text;
+    }
+
+    function showToast(text, isSub = false) {
+      elToast.textContent = text;
+      elToast.style.color = isSub ? "var(--sub)" : "var(--add)";
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        elToast.textContent = paused ? "Đang tạm dừng đồng hồ" : "Đang lắng nghe quà tặng...";
+        elToast.style.color = "var(--muted)";
+      }, 4500);
+    }
+
+    function flashClock(isSub) {
+      elClock.classList.remove("flash-add", "flash-sub");
+      void elClock.offsetWidth;
+      elClock.classList.add(isSub ? "flash-sub" : "flash-add");
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => {
+        elClock.classList.remove("flash-add", "flash-sub");
+      }, 450);
+    }
+
+    function renderRules() {
+      elRules.innerHTML = "";
+      (config.gift_rules || []).slice(0, 8).forEach(rule => {
+        const card = document.createElement("div");
+        card.className = "rule-card";
+        const isSub = rule.delta_seconds < 0;
+        card.innerHTML = `
+          <div class="rule-left">
+            <span>${rule.icon || "🎁"}</span>
+            <span class="rule-name">${rule.label}</span>
+          </div>
+          <span class="delta ${isSub ? "sub" : "add"}">${formatDelta(rule.delta_seconds)}</span>
+        `;
+        elRules.appendChild(card);
+      });
+    }
+
+    function renderLeaderboard() {
+      if (!config.show_top_gifters) {
+        elLbBox.style.display = "none";
+        return;
+      }
+      elLbBox.style.display = "block";
+      const entries = Object.entries(gifters)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3);
+      if (!entries.length) {
+        elLbList.innerHTML = `<div class="lb-row"><span class="lb-user" style="color:#64748b">Chưa có quà nào</span></div>`;
+        return;
+      }
+      elLbList.innerHTML = entries
+        .map(([user, coins], idx) =>
+          `<div class="lb-row"><span class="lb-user">#${idx + 1} ${user}</span><span class="lb-score">${coins} xu</span></div>`
+        )
+        .join("");
+    }
+
+    function applyDelta(deltaSeconds, label = "") {
+      remaining = Math.max(0, Math.min(config.max_seconds || 359999, remaining + deltaSeconds));
+      elClock.textContent = formatClock(remaining);
+      const isSub = deltaSeconds < 0;
+      flashClock(isSub);
+      if (label) showToast(`${label} (${formatDelta(deltaSeconds)})`, isSub);
+      saveState();
+    }
+
+    function resolveGiftDelta(giftName, coins, count) {
+      const normalized = (giftName || "").trim().toLowerCase();
+      for (const rule of (config.gift_rules || [])) {
+        const matches = (rule.match_names || []).map(x => x.toLowerCase());
+        if (matches.includes(normalized)) {
+          return rule.delta_seconds * count;
+        }
+      }
+      const cr = config.coin_rule;
+      if (cr && cr.enabled && coins > 0) {
+        const subs = (cr.subtract_gift_names || []).map(x => x.toLowerCase());
+        const isSub = subs.includes(normalized) || cr.default_direction === "sub";
+        const raw = coins * count * (cr.seconds_per_coin || 60);
+        return isSub ? -raw : raw;
+      }
+      return 0;
+    }
+
+    function handleGiftEvent(evt) {
+      const user = evt.user || "Khán giả";
+      const giftName = evt.gift_name || "Quà";
+      const count = Math.max(1, Number(evt.count) || 1);
+      const coins = Math.max(0, Number(evt.coins) || 0);
+
+      if (coins > 0) {
+        gifters[user] = (gifters[user] || 0) + coins * count;
+        renderLeaderboard();
+      }
+      const delta = resolveGiftDelta(giftName, coins, count);
+      if (delta !== 0) {
+        applyDelta(delta, `${user}: ${count}x ${giftName}`);
+      } else {
+        showToast(`${user} gửi ${count}x ${giftName}`);
+      }
+    }
+
+    function connectWs(url) {
+      clearTimeout(reconnectTimer);
+      if (ws) {
+        try { ws.close(); } catch (_) {}
+        ws = null;
+      }
+      const target = (url || "").trim();
+      if (!target) {
+        setStatus("", "Chế độ thủ công");
+        return;
+      }
+      setStatus("wait", "Đang kết nối...");
+      try {
+        ws = new WebSocket(target);
+      } catch (e) {
+        setStatus("err", "Link WS không hợp lệ");
+        return;
+      }
+
+      ws.onopen = () => setStatus("live", "Đã nối TikTok Bridge");
+      ws.onmessage = (msg) => {
+        try {
+          const data = JSON.parse(msg.data);
+          if (data.type === "gift") handleGiftEvent(data);
+          if (data.type === "status") setStatus(data.connected ? "live" : "wait", data.message || "Đang chờ LIVE...");
+        } catch (_) {}
+      };
+      ws.onerror = () => setStatus("err", "Lỗi kết nối WS");
+      ws.onclose = () => {
+        setStatus("wait", "Mất nối, đang thử lại...");
+        reconnectTimer = setTimeout(() => connectWs(target), 5000);
+      };
+    }
+
+    function autoDetectWs() {
+      const params = new URLSearchParams(window.location.search);
+      const qp = params.get("ws");
+      if (qp) return qp;
+      if (config.ws_url) return config.ws_url;
+      if (location.hostname.includes("onrender.com") || location.hostname.includes("koyeb.app") || location.hostname === "127.0.0.1" || location.hostname === "localhost") {
+        const proto = location.protocol === "https:" ? "wss:" : "ws:";
+        return `${proto}//${location.host}/ws`;
+      }
+      return "";
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./config.json", { cache: "no-store" });
+        if (res.ok) {
+          const loaded = await res.json();
+          config = { ...config, ...loaded };
+          remaining = config.initial_seconds || 3600;
+        }
+      } catch (_) {}
+
+      loadState();
+      elTitle.textContent = config.title || "HẾT GIỜ OFF LIVE";
+      elSubtitle.textContent = config.subtitle || "";
+      elClock.textContent = formatClock(remaining);
+      elPauseBtn.textContent = paused ? "Tiếp tục" : "Tạm dừng";
+      renderRules();
+      renderLeaderboard();
+
+      const detected = autoDetectWs();
+      elWsInput.value = detected;
+      if (detected) connectWs(detected);
+
+      setInterval(() => {
+        if (!paused && remaining > 0) {
+          remaining -= 1;
+          elClock.textContent = formatClock(remaining);
+          if (remaining % 15 === 0) saveState();
+        }
+      }, 1000);
+    }
+
+    document.getElementById("openPanelBtn").onclick = () => elPanel.classList.add("open");
+    document.getElementById("closePanelBtn").onclick = () => elPanel.classList.remove("open");
+    document.getElementById("connectBtn").onclick = () => {
+      const url = elWsInput.value.trim();
+      config.ws_url = url;
+      saveState();
+      connectWs(url);
+      elPanel.classList.remove("open");
+    };
+
+    document.querySelectorAll("[data-delta]").forEach(btn => {
+      btn.onclick = () => applyDelta(Number(btn.dataset.delta), "Chỉnh tay");
+    });
+
+    elPauseBtn.onclick = () => {
+      paused = !paused;
+      elPauseBtn.textContent = paused ? "Tiếp tục" : "Tạm dừng";
+      showToast(paused ? "Đã tạm dừng" : "Đã tiếp tục đếm");
+      saveState();
+    };
+
+    document.getElementById("testGiftBtn").onclick = () => {
+      const sample = Math.random() > 0.5
+        ? { user: "TestUser", gift_name: "Rose", coins: 1, count: 1 }
+        : { user: "TestUser", gift_name: "Ice Cream Cone", coins: 1, count: 1 };
+      handleGiftEvent(sample);
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      remaining = config.initial_seconds || 3600;
+      gifters = {};
+      paused = false;
+      elClock.textContent = formatClock(remaining);
+      elPauseBtn.textContent = "Tạm dừng";
+      renderLeaderboard();
+      showToast("Đã đặt lại đồng hồ");
+      saveState();
+    };
+
+    elScreen.addEventListener("touchend", () => {
+      const now = Date.now();
+      if (now - lastTap < 280) {
+        elScreen.classList.toggle("hide-ui");
+      }
+      lastTap = now;
+    });
+
+    init();
+  </script>
+</body>
+</html>
